@@ -24,7 +24,6 @@ elif ! towel_exists; then
 			echo "Invalid input." 1>&2
 			;;
 		esac
-		exit 1
 	done
 fi
 distrobox enter towel
