@@ -45,21 +45,10 @@ function towel_exists() {
 	podman container exists towel >/dev/null 2>&1
 }
 
-function towel_exports_bin_dir() {
-	echo "$TOWEL_EXPORTS/bin"
-}
-
-function towel_exports_apps_dir() {
-	echo "$TOWEL_EXPORTS/applications"
-}
-
-function towel_host_bin_dir() {
-	echo "${HOME}/.local/bin"
-}
-
-function towel_host_apps_dir() {
-	echo "${HOME}/.local/share/applications"
-}
+TOWEL_EXPORTS_BIN_DIR="$TOWEL_EXPORTS/bin"
+TOWEL_EXPORTS_APPS_DIR="$TOWEL_EXPORTS/applications"
+TOWEL_HOST_BIN_DIR="${HOME}/.local/bin"
+TOWEL_HOST_APPS_DIR="${HOME}/.local/share/applications"
 
 function towel_remove_managed_symlink() {
 	local link_path="$1"
@@ -85,13 +74,13 @@ function towel_export_bin_wrapper() {
 	local cmd_name
 	cmd_name="$(basename "$1")"
 	local export_dir
-	export_dir="$(towel_exports_bin_dir)"
+	export_dir="$TOWEL_EXPORTS_BIN_DIR"
 	local wrapper_path="${export_dir}/${cmd_name}"
 	local host_wrapper
-	host_wrapper="$(towel_host_bin_dir)/${cmd_name}"
+	host_wrapper="$TOWEL_HOST_BIN_DIR/${cmd_name}"
 
 	mkdir -p "$export_dir"
-	mkdir -p "$(towel_host_bin_dir)"
+	mkdir -p "$TOWEL_HOST_BIN_DIR"
 	cat >"$wrapper_path" <<EOF
 #!/usr/bin/env bash
 # name: towel
@@ -113,17 +102,17 @@ function towel_export_desktop_wrapper() {
 	local desktop_name
 	desktop_name="$(basename "$desktop_file")"
 	local export_dir
-	export_dir="$(towel_exports_apps_dir)"
+	export_dir="$TOWEL_EXPORTS_APPS_DIR"
 	local target_file="${export_dir}/towel-${desktop_name}"
 	local host_desktop
-	host_desktop="$(towel_host_apps_dir)/towel-${desktop_name}"
+	host_desktop="$TOWEL_HOST_APPS_DIR/towel-${desktop_name}"
 
 	if [ ! -f "$desktop_file" ]; then
 		return
 	fi
 
 	mkdir -p "$export_dir"
-	mkdir -p "$(towel_host_apps_dir)"
+	mkdir -p "$TOWEL_HOST_APPS_DIR"
 
 	local exec_line
 	exec_line=$(grep "^Exec=" "$desktop_file" | head -n 1 | sed 's/^Exec=//')
@@ -157,7 +146,7 @@ function towel_export_desktop_wrapper() {
 	fi
 
 	ln -sfn "$target_file" "$host_desktop"
-	update-desktop-database "$(towel_host_apps_dir)" >/dev/null 2>&1 || true
+	update-desktop-database "$TOWEL_HOST_APPS_DIR" >/dev/null 2>&1 || true
 }
 
 function towel_repoquery_exportables() {
@@ -206,7 +195,7 @@ function towel_remove_exported_desktop() {
 		return
 	fi
 	local host_apps_dir
-	host_apps_dir="$(towel_host_apps_dir)"
+	host_apps_dir="$TOWEL_HOST_APPS_DIR"
 	local host_link
 	host_link="${host_apps_dir}/$(basename "$target_file")"
 
@@ -222,13 +211,13 @@ function towel_remove_exported_desktop() {
 function towel_remove_exported_apps() {
 	local target_app="${1:-}"
 	local host_bin_dir
-	host_bin_dir="$(towel_host_bin_dir)"
+	host_bin_dir="$TOWEL_HOST_BIN_DIR"
 	local host_apps_dir
-	host_apps_dir="$(towel_host_apps_dir)"
+	host_apps_dir="$TOWEL_HOST_APPS_DIR"
 	local export_bin_dir
-	export_bin_dir="$(towel_exports_bin_dir)"
+	export_bin_dir="$TOWEL_EXPORTS_BIN_DIR"
 	local export_apps_dir
-	export_apps_dir="$(towel_exports_apps_dir)"
+	export_apps_dir="$TOWEL_EXPORTS_APPS_DIR"
 
 	if [ -n "$target_app" ]; then
 		if [ -d "$host_bin_dir" ]; then
