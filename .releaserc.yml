@@ -17,6 +17,7 @@ plugins:
           --exclude='*/node_modules' \
           --exclude='./.pi' \
           --exclude='./.opencode' \
+          --exclude='./tests' \
           --transform "s,^\\.,towel-${nextRelease.version}," \
           -czf "towel-${nextRelease.version}.tar.gz" .
         sha256sum "towel-${nextRelease.version}.tar.gz" > "towel-${nextRelease.version}.tar.gz.sha256"

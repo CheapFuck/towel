@@ -64,6 +64,10 @@ function _towel_fetch_latest_version() {
 		sed -E 's/.*"v?([^"]+)"/\1/'
 }
 
+# When sourced (e.g. by the test suite) stop here and expose the functions
+# above only; the imperative tail below runs solely on direct execution.
+(return 0 2>/dev/null) && return 0
+
 mode=""
 assume_yes="false"
 quiet="false"

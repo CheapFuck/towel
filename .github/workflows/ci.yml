@@ -95,9 +95,18 @@ jobs:
             "$HOME/.local/bin/towel" update && true; test $? -eq 64
           '
 
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install bats
+        run: sudo apt-get update && sudo apt-get install -y bats
+      - name: Run unit tests
+        run: bats --print-output-on-failure tests
+
   release:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [shellcheck, shfmt, install-smoke]
+    needs: [shellcheck, shfmt, install-smoke, tests]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

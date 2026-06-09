@@ -27,6 +27,10 @@ High-signal notes for OpenCode agents working in this repo.
   - `shellcheck -x install user/local/share/towel/bin/towel user/local/share/towel/bin/towel-*`
 - Format only shell scripts, not the whole repo:
   - `shfmt -w install user/local/share/towel/bin/towel user/local/share/towel/bin/towel-*`
+- Run the unit tests (bats-core; `apt-get install -y bats`):
+  - `bats --print-output-on-failure tests`
+  - Tests source the scripts under `user/local/share/towel/bin/`; `towel-update` is
+    source-safe via a `(return 0 2>/dev/null) && return 0` guard before its imperative tail.
 
 ## Style conventions observed in code
 - Tabs are used for indentation in shell scripts.
