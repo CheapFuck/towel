@@ -66,6 +66,32 @@ towel update --check  # check for updates
 towel update --apply  # install latest release
 ```
 
+## Shell completions
+
+Completions for `bash` and `zsh` ship with towel and are installed to
+`~/.local/share/towel/completions/`.
+
+### bash
+
+Add this to your `~/.bashrc`:
+
+```bash
+[ -f "$HOME/.local/share/towel/completions/towel.bash" ] && \
+	source "$HOME/.local/share/towel/completions/towel.bash"
+```
+
+### zsh
+
+Add the completions directory to your `fpath` **before** `compinit` runs in
+your `~/.zshrc`:
+
+```zsh
+fpath=("$HOME/.local/share/towel/completions" $fpath)
+autoload -Uz compinit && compinit
+```
+
+Restart your shell (or re-source the rc file) to start using completions.
+
 ## How export works
 
 Exported integrations are managed by towel and placed under:

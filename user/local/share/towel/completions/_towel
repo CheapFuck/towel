@@ -1,0 +1,71 @@
+#compdef towel
+#
+# zsh completion for towel
+#
+# Enable by adding the completions directory to your fpath BEFORE compinit
+# runs in ~/.zshrc:
+#   fpath=("$HOME/.local/share/towel/completions" $fpath)
+#   autoload -Uz compinit && compinit
+
+_towel() {
+	local curcontext="$curcontext" state line
+	typeset -A opt_args
+
+	local -a commands
+	commands=(
+		'create:Create the towel container'
+		'enter:Enter the towel container'
+		'exec:Run a command inside the towel container'
+		'export:Export installed apps/binaries to the host'
+		'install:Install a package inside the towel container'
+		'remove:Remove the towel container'
+		'update:Check for or apply a towel update'
+	)
+
+	_arguments -C \
+		'(-h --help)'{-h,--help}'[Show help]' \
+		'(-v --version)'{-v,--version}'[Show version]' \
+		'1: :->command' \
+		'*:: :->args' \
+		&& return 0
+
+	case "$state" in
+	command)
+		_describe -t commands 'towel command' commands
+		;;
+	args)
+		case "${line[1]}" in
+		update)
+			_arguments \
+				'--check[Check for an available update]' \
+				'--apply[Download and install the latest release]' \
+				'--no-auto-check[Disable automatic update checks]' \
+				'--auto-check[Re-enable automatic update checks]' \
+				'(-y --yes)'{-y,--yes}'[Skip confirmation prompt]' \
+				'--quiet[Suppress stdout when used with --check]' \
+				'(-h --help)'{-h,--help}'[Show help]'
+			;;
+		install)
+			_arguments \
+				'(-y --yes)'{-y,--yes}'[Assume yes to the export prompt]' \
+				'*:package:_default'
+			;;
+		remove)
+			_arguments \
+				'(-y --yes)'{-y,--yes}'[Skip confirmation prompt]' \
+				'(-h --help)'{-h,--help}'[Show help]'
+			;;
+		export)
+			_arguments '*:package:_default'
+			;;
+		exec)
+			_arguments \
+				'1:command:_command_names -e' \
+				'*::arguments:_normal'
+			;;
+		esac
+		;;
+	esac
+}
+
+_towel "$@"
