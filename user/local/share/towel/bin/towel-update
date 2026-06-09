@@ -187,8 +187,7 @@ echo "Downloading $tarball..."
 echo "Verifying checksum..."
 (
 	cd "$tmpdir"
-	# sha256sum -c expects the filename column to match the local file; rewrite it.
-	sed "s/${tarball}$/${tarball}/" "$checksum" | /usr/bin/sha256sum -c - >/dev/null 2>&1
+	/usr/bin/sha256sum -c "$checksum" >/dev/null 2>&1
 ) || {
 	echo 1>&2 "towel update --apply failed: sha256 checksum mismatch — download may be corrupt"
 	exit 1
